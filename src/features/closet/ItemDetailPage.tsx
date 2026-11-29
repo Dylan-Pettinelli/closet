@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BlobImg, ColorDot, EmptyState, Header, Sheet, Spinner } from '../../components/ui'
 import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/Toast'
@@ -122,7 +122,7 @@ export function ItemDetailPage() {
         <div className="stat-row" style={{ marginTop: 16 }}>
           <div className="stat">
             <b>{item.wearCount}</b>
-            <span>times worn</span>
+            <span>{item.wearCount === 1 ? 'time worn' : 'times worn'}</span>
           </div>
           <div className="stat">
             <b style={{ fontSize: 17, lineHeight: '27px' }}>{relativeDays(item.lastWorn)}</b>
@@ -136,7 +136,12 @@ export function ItemDetailPage() {
 
         {item.notes && <p style={{ marginTop: 16, whiteSpace: 'pre-wrap' }}>{item.notes}</p>}
 
-        {/* PHASE2_ACTIONS */}
+        <div className="stack" style={{ marginTop: 20 }}>
+          <Link to={`/build?lock=${item.id}`} className="btn block">
+            <Icon name="build" /> Build an outfit with this
+          </Link>
+          {/* PHASE3_ACTIONS */}
+        </div>
 
         <h3 className="section-title">
           Outfits with this{' '}

@@ -13,15 +13,21 @@ import { ClosetPage } from './features/closet/ClosetPage'
 import { AddItemPage } from './features/closet/AddItemPage'
 import { ItemDetailPage } from './features/closet/ItemDetailPage'
 import { SettingsPage } from './features/settings/SettingsPage'
+import { OutfitsPage } from './features/outfits/OutfitsPage'
+import { BuilderPage } from './features/outfits/BuilderPage'
+import { OutfitDetailPage } from './features/outfits/OutfitDetailPage'
+import { LookNewPage } from './features/outfits/LookNewPage'
 import { cx } from './lib/util'
 
 const TABS: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/closet', label: 'Closet', icon: 'hanger', match: ['/closet', '/item'] },
+  { to: '/outfits', label: 'Outfits', icon: 'outfits', match: ['/outfits', '/outfit/', '/looks'] },
+  { to: '/build', label: 'Build', icon: 'build', match: ['/build'] },
   { to: '/settings', label: 'Settings', icon: 'settings', match: ['/settings'] },
 ]
 
 /** Full-screen flows hide the tab bar. */
-const NO_TABS = ['/closet/add']
+const NO_TABS = ['/closet/add', '/looks/new']
 
 function TabBar() {
   const { pathname } = useLocation()
@@ -60,6 +66,10 @@ const router = createHashRouter([
       { path: 'closet', element: <ClosetPage /> },
       { path: 'closet/add', element: <AddItemPage /> },
       { path: 'item/:id', element: <ItemDetailPage /> },
+      { path: 'outfits', element: <OutfitsPage /> },
+      { path: 'build', element: <BuilderPage /> },
+      { path: 'outfit/:id', element: <OutfitDetailPage /> },
+      { path: 'looks/new', element: <LookNewPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <Navigate to="/closet" replace /> },
     ],

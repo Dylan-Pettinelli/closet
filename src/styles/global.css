@@ -917,7 +917,7 @@ textarea.input {
   align-items: center;
   justify-content: space-between;
   padding: 0 8px 0 16px;
-  height: 34px;
+  height: 30px;
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
