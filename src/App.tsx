@@ -1,0 +1,75 @@
+import {
+  createHashRouter,
+  Navigate,
+  NavLink,
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+  useLocation,
+} from 'react-router-dom'
+import { Icon, type IconName } from './components/Icon'
+import { ToastProvider } from './components/Toast'
+import { ClosetPage } from './features/closet/ClosetPage'
+import { AddItemPage } from './features/closet/AddItemPage'
+import { ItemDetailPage } from './features/closet/ItemDetailPage'
+import { SettingsPage } from './features/settings/SettingsPage'
+import { cx } from './lib/util'
+
+const TABS: { to: string; label: string; icon: IconName; match: string[] }[] = [
+  { to: '/closet', label: 'Closet', icon: 'hanger', match: ['/closet', '/item'] },
+  { to: '/settings', label: 'Settings', icon: 'settings', match: ['/settings'] },
+]
+
+/** Full-screen flows hide the tab bar. */
+const NO_TABS = ['/closet/add']
+
+function TabBar() {
+  const { pathname } = useLocation()
+  return (
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map((t) => {
+        const active = t.match.some((m) => pathname.startsWith(m))
+        return (
+          <NavLink key={t.to} to={t.to} className={cx(active && 'active')} replace={active}>
+            <Icon name={t.icon} size={25} strokeWidth={active ? 2.1 : 1.7} />
+            {t.label}
+          </NavLink>
+        )
+      })}
+    </nav>
+  )
+}
+
+function Shell() {
+  const { pathname } = useLocation()
+  const tabs = !NO_TABS.some((p) => pathname.startsWith(p))
+  return (
+    <div className={cx('app', !tabs && 'no-tabs')}>
+      <Outlet />
+      {tabs && <TabBar />}
+      <ScrollRestoration />
+    </div>
+  )
+}
+
+const router = createHashRouter([
+  {
+    element: <Shell />,
+    children: [
+      { index: true, element: <Navigate to="/closet" replace /> },
+      { path: 'closet', element: <ClosetPage /> },
+      { path: 'closet/add', element: <AddItemPage /> },
+      { path: 'item/:id', element: <ItemDetailPage /> },
+      { path: 'settings', element: <SettingsPage /> },
+      { path: '*', element: <Navigate to="/closet" replace /> },
+    ],
+  },
+])
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
+  )
+}
