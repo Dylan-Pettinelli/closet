@@ -94,7 +94,7 @@ export const rules = {
   /** Soft scoring. Higher-scoring outfits get picked more often. */
   score: {
     base: 1,
-    perExactFormalityMatch: 0.4,
+    perExactFormalityMatch: 0.8,
     perAccentColor: -0.25,
     perFavorite: 0.15,
     /** Penalty for each piece worn within recentDays, which keeps things fresh. */

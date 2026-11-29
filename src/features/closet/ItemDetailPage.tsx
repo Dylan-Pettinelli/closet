@@ -140,7 +140,9 @@ export function ItemDetailPage() {
           <Link to={`/build?lock=${item.id}`} className="btn block">
             <Icon name="build" /> Build an outfit with this
           </Link>
-          {/* PHASE3_ACTIONS */}
+          <Link to={`/ideas/around/${item.id}`} className="btn secondary block">
+            <Icon name="sparkle" /> Ideas with this
+          </Link>
         </div>
 
         <h3 className="section-title">

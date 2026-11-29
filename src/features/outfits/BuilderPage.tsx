@@ -11,6 +11,7 @@ import { activeFilterCount, defaultFilters, filterItems, type ClosetFilters } fr
 import { FilterSheet } from '../closet/ClosetPage'
 import { CarouselRow } from './Carousel'
 import { OutfitMetaForm, type OutfitMeta } from './OutfitMetaForm'
+import { shuffle, type RuleItem } from '../../ideas/engine'
 import { carouselOrder, emptySlots, SLOT_ORDER, suggestName, type Slots } from './outfitUtils'
 
 const ROW: Record<CategoryRole, { label: string; w: number; h: number; optional?: boolean }> = {
@@ -109,6 +110,25 @@ export function BuilderPage() {
   const top = state.slots.top ? itemMap.get(state.slots.top) : undefined
   const bottom = state.slots.bottom ? itemMap.get(state.slots.bottom) : undefined
 
+  /** Re-roll every unlocked row with the matching rules, using only pieces that pass the builder filters. */
+  const shuffleRows = () => {
+    const pool: RuleItem[] = ROLES.flatMap((r) => byRole[r].map((it) => ({ ...it, role: r })))
+    const locked = Object.fromEntries(
+      state.locked.map((r) => [r, state.slots[r]] as const).filter(([, id]) => !!id),
+    ) as Partial<Record<CategoryRole, string>>
+    const res = shuffle(pool, { locked })
+    if (!res.ok) {
+      toast({ message: res.reason })
+      return
+    }
+    setState((s) => ({
+      ...s,
+      slots: Object.fromEntries(
+        SLOT_ORDER.map((r) => [r, s.locked.includes(r) ? s.slots[r] : (res.suggestion.pieces[r]?.id ?? null)]),
+      ) as Slots,
+    }))
+  }
+
   const reset = () => setState({ slots: emptySlots(), locked: [] })
 
   const save = async () => {
@@ -187,7 +207,11 @@ export function BuilderPage() {
               h={Math.round(ROW[role].h * scale)}
             />
           ))}
-          {/* PHASE3_SHUFFLE */}
+          <div style={{ padding: '8px 16px 0' }}>
+            <button className="btn block" onClick={shuffleRows}>
+              <Icon name="shuffle" /> {state.locked.length ? 'Shuffle unlocked' : 'Shuffle'}
+            </button>
+          </div>
           {state.extras && state.extras.length > 0 && (
             <p className="hint" style={{ textAlign: 'center' }}>
               +{state.extras.length} more piece(s) in this outfit are kept as is.

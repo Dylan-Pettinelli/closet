@@ -17,12 +17,15 @@ import { OutfitsPage } from './features/outfits/OutfitsPage'
 import { BuilderPage } from './features/outfits/BuilderPage'
 import { OutfitDetailPage } from './features/outfits/OutfitDetailPage'
 import { LookNewPage } from './features/outfits/LookNewPage'
+import { IdeasPage } from './features/ideas/IdeasPage'
+import { BuildAroundPage } from './features/ideas/BuildAroundPage'
 import { cx } from './lib/util'
 
 const TABS: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/closet', label: 'Closet', icon: 'hanger', match: ['/closet', '/item'] },
   { to: '/outfits', label: 'Outfits', icon: 'outfits', match: ['/outfits', '/outfit/', '/looks'] },
   { to: '/build', label: 'Build', icon: 'build', match: ['/build'] },
+  { to: '/ideas', label: 'Ideas', icon: 'sparkle', match: ['/ideas'] },
   { to: '/settings', label: 'Settings', icon: 'settings', match: ['/settings'] },
 ]
 
@@ -70,6 +73,8 @@ const router = createHashRouter([
       { path: 'build', element: <BuilderPage /> },
       { path: 'outfit/:id', element: <OutfitDetailPage /> },
       { path: 'looks/new', element: <LookNewPage /> },
+      { path: 'ideas', element: <IdeasPage /> },
+      { path: 'ideas/around/:id', element: <BuildAroundPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <Navigate to="/closet" replace /> },
     ],
