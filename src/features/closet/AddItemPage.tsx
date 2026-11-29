@@ -9,6 +9,7 @@ import { processImage } from '../../lib/image'
 import { useObjectUrl } from '../../lib/blobUrl'
 import { ItemForm, draftValid, emptyDraft, type ItemDraft } from './ItemForm'
 import { prepareItemPhoto } from '../../lib/bgremoval'
+import { requestPersistence } from '../../lib/storage'
 
 export function PhotoPicker({
   onFiles,
@@ -88,6 +89,8 @@ export function AddItemPage() {
     setSaving(true)
     try {
       await addItem({ ...draft, photo: current.photo, thumbnail: current.thumbnail })
+      // First real data: ask the browser to keep it (no-op if already granted).
+      void requestPersistence()
       const rest = queue.slice(1)
       if (rest.length) {
         setQueue(rest)

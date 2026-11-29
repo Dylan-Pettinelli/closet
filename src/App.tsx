@@ -20,6 +20,8 @@ import { LookNewPage } from './features/outfits/LookNewPage'
 import { IdeasPage } from './features/ideas/IdeasPage'
 import { BuildAroundPage } from './features/ideas/BuildAroundPage'
 import { cx } from './lib/util'
+import { useItems, useSettings } from './db/hooks'
+import { needsBackup } from './features/settings/DataSection'
 
 const TABS: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/closet', label: 'Closet', icon: 'hanger', match: ['/closet', '/item'] },
@@ -34,13 +36,19 @@ const NO_TABS = ['/closet/add', '/looks/new']
 
 function TabBar() {
   const { pathname } = useLocation()
+  const settings = useSettings()
+  const items = useItems()
+  const remind = needsBackup(settings.lastBackupAt, (items?.length ?? 0) > 0)
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map((t) => {
         const active = t.match.some((m) => pathname.startsWith(m))
         return (
           <NavLink key={t.to} to={t.to} className={cx(active && 'active')} replace={active}>
-            <Icon name={t.icon} size={25} strokeWidth={active ? 2.1 : 1.7} />
+            <span style={{ position: 'relative', display: 'flex' }}>
+              <Icon name={t.icon} size={25} strokeWidth={active ? 2.1 : 1.7} />
+              {t.to === '/settings' && remind && <span className="tab-dot" aria-label="Backup due" />}
+            </span>
             {t.label}
           </NavLink>
         )

@@ -11,6 +11,9 @@ import { colorName } from '../../lib/colors'
 import { money, plural, relativeDays } from '../../lib/util'
 import { effectiveFormality } from '../../ideas/engine'
 import { ItemForm, draftValid, type ItemDraft } from './ItemForm'
+import { removeBackground } from '../../lib/bgremoval'
+import { processImage } from '../../lib/image'
+import { forgetBlobUrl } from '../../lib/blobUrl'
 
 export function ItemDetailPage() {
   const { id } = useParams()
@@ -23,6 +26,7 @@ export function ItemDetailPage() {
   const settings = useSettings()
   const { nameOf } = useCategories()
   const [editing, setEditing] = useState<ItemDraft | null>(null)
+  const [bgStatus, setBgStatus] = useState<string | null>(null)
   const brands = useMemo(
     () => [...new Set((items ?? []).map((i) => i.brand).filter((b): b is string => !!b))].sort(),
     [items],
@@ -44,6 +48,23 @@ export function ItemDetailPage() {
     const undo = await deleteItem(item.id)
     navigate(-1)
     toast({ message: 'Item deleted', action: { label: 'Undo', onClick: undo } })
+  }
+
+  const cutOut = async () => {
+    const prev = { photo: item.photo, thumbnail: item.thumbnail }
+    try {
+      const png = await removeBackground(item.photo, setBgStatus)
+      const next = await processImage(png)
+      forgetBlobUrl(`item:${item.id}:p`)
+      forgetBlobUrl(`item:${item.id}:t`)
+      await updateItem(item.id, next)
+      toast({ message: 'Background removed', action: { label: 'Undo', onClick: () => updateItem(item.id, prev) } })
+    } catch (e) {
+      console.error(e)
+      toast({ message: 'Couldn’t remove the background. Check your connection the first time.' })
+    } finally {
+      setBgStatus(null)
+    }
   }
 
   const startEdit = () =>
@@ -143,6 +164,11 @@ export function ItemDetailPage() {
           <Link to={`/ideas/around/${item.id}`} className="btn secondary block">
             <Icon name="sparkle" /> Ideas with this
           </Link>
+          {settings.bgRemoval && (
+            <button className="btn secondary block" onClick={cutOut} disabled={!!bgStatus}>
+              <Icon name="wand" /> {bgStatus ?? 'Remove background'}
+            </button>
+          )}
         </div>
 
         <h3 className="section-title">

@@ -30,8 +30,25 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        // The optional background-removal chunk is large; it's cached at runtime instead.
-        globIgnores: ['**/bg-removal*'],
+        // Optional background removal (library + ONNX runtime) is large: not precached,
+        // cached at runtime the first time it's used instead.
+        globIgnores: ['**/bgremoval.lib-*', '**/ort*'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/assets/ort') || url.pathname.includes('/assets/bgremoval.lib-'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'bg-removal-runtime', expiration: { maxEntries: 20 } },
+          },
+          {
+            urlPattern: ({ url }) => url.hostname === 'staticimgly.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'bg-removal-model',
+              expiration: { maxEntries: 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
       },

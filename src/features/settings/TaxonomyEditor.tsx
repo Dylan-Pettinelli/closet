@@ -5,7 +5,7 @@ import { useToast } from '../../components/Toast'
 import { useItems, useSettings } from '../../db/hooks'
 import { updateSettings } from '../../db/repo'
 import { ROLES, ROLE_LABEL, type Category } from '../../db/types'
-import { uid } from '../../lib/util'
+import { plural, uid } from '../../lib/util'
 
 function AddInput({ placeholder, onAdd }: { placeholder: string; onAdd: (v: string) => void }) {
   const [v, setV] = useState('')
@@ -164,7 +164,7 @@ export function TaxonomyEditor() {
             <button className="grow" style={{ textAlign: 'left' }} onClick={() => setDraft(c)}>
               {c.name}
               <div className="sub">
-                {ROLE_LABEL[c.role]} · {c.subcategories.length} types · {count(c.id)} items
+                {ROLE_LABEL[c.role]} · {plural(c.subcategories.length, 'type')} · {plural(count(c.id), 'item')}
               </div>
             </button>
             <button className="icon-btn" aria-label="Move up" onClick={() => move(i, -1)} disabled={i === 0}>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Header } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 import { TaxonomyEditor } from './TaxonomyEditor'
+import { DataSection } from './DataSection'
 
 function DevTools() {
   const toast = useToast()
@@ -31,7 +32,7 @@ export function SettingsPage() {
     <>
       <Header large="Settings" />
       <div className="page">
-        {/* PHASE4_SETTINGS */}
+        <DataSection />
         <TaxonomyEditor />
         <p className="hint" style={{ marginTop: 24 }}>
           Appearance follows your iPhone's light/dark setting.
