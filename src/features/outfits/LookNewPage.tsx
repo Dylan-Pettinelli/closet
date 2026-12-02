@@ -73,7 +73,7 @@ export function LookNewPage() {
         {busy && <Spinner label="Preparing photo…" />}
         {photo && (
           <>
-            <div className="hero" style={{ aspectRatio: '4 / 5' }}>
+            <div className="hero">
               {preview && <img src={preview} alt="" />}
             </div>
             <div className="field">

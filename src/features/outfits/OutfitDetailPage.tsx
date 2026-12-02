@@ -146,7 +146,7 @@ export function OutfitDetailPage() {
       <div className="page">
         {outfit.photo ? (
           <>
-            <div className="hero" style={{ aspectRatio: '4 / 5' }}>
+            <div className="hero">
               <BlobImg blob={outfit.photo} cacheKey={`outfit:${outfit.id}:p`} alt={outfit.name} />
             </div>
             {pieces.length > 0 && (

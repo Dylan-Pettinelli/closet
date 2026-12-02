@@ -57,7 +57,7 @@ export function AddItemPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [draft, setDraft] = useState<ItemDraft>(emptyDraft())
   const [saving, setSaving] = useState(false)
-  const preview = useObjectUrl(current?.thumbnail)
+  const preview = useObjectUrl(current?.photo)
   const formTop = useRef<HTMLDivElement>(null)
 
   // Process the next queued photo.
@@ -149,7 +149,7 @@ export function AddItemPage() {
 
         {current && (
           <div ref={formTop}>
-            <div className="hero" style={{ aspectRatio: '4 / 3' }}>
+            <div className="hero">
               {preview && <img src={preview} alt="" />}
             </div>
             <ItemForm

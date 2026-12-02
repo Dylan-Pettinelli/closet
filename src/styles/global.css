@@ -810,15 +810,20 @@ textarea.input {
   }
 }
 
+/* Full photo, never cropped: a portrait-shaped frame (phone photos are 3:4) capped so the form
+   below stays reachable; the image is letterboxed inside it with object-fit: contain. */
 .hero {
+  position: relative;
   margin: 0 -16px;
   background: var(--surface);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
+  aspect-ratio: 3 / 4;
+  max-height: 62dvh;
+  width: calc(100% + 32px);
   overflow: hidden;
 }
 .hero img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
