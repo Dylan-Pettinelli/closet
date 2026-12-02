@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useVirtualizer, useWindowVirtualizer, type Virtualizer } from '@tanstack/react-virtual'
 import type { Item } from '../db/types'
 import type { Group } from '../features/closet/filters'
@@ -69,9 +69,25 @@ function useLayout(groups: Group[]) {
   return { ref, offset, rows, cell, sizeOf }
 }
 
+/** Last scroll position per history entry, so going back renders the right rows on the first frame. */
+const scrollMemo = new Map<string, number>()
+
 function WindowGrid(p: GridProps) {
   const L = useLayout(p.groups)
-  const v = useWindowVirtualizer({ count: L.rows.length, estimateSize: L.sizeOf, overscan: 4, scrollMargin: L.offset })
+  const { key } = useLocation()
+  const v = useWindowVirtualizer({
+    count: L.rows.length,
+    estimateSize: L.sizeOf,
+    overscan: 4,
+    scrollMargin: L.offset,
+    initialOffset: () => scrollMemo.get(key) ?? window.scrollY,
+  })
+  // Layout effect so the listener is gone before the next page resets the scroll.
+  useLayoutEffect(() => {
+    const save = () => scrollMemo.set(key, window.scrollY)
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [key])
   useLayoutEffect(() => v.measure(), [L.cell, L.rows, v])
   return <Body {...p} layout={L} v={v} />
 }

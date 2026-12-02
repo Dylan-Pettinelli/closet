@@ -79,18 +79,25 @@ export function ColorDot({ id, size = 12 }: { id: string; size?: number }) {
 }
 
 /** Image from a stored blob, with a cached object URL and a fade-in. */
+/** Image URLs that have already been shown once; they skip the fade-in when they reappear. */
+const shownUrls = new Set<string>()
+
 export function BlobImg({ blob, cacheKey, alt = '' }: { blob?: Blob; cacheKey: string; alt?: string }) {
-  const [loaded, setLoaded] = useState(false)
-  if (!blob) return null
+  const src = blob ? blobUrl(cacheKey, blob) : undefined
+  const [loaded, setLoaded] = useState(() => !!src && shownUrls.has(src))
+  if (!blob || !src) return null
   return (
     <img
-      src={blobUrl(cacheKey, blob)}
+      src={src}
       alt={alt}
       loading="lazy"
       decoding="async"
       draggable={false}
       className={cx('img-fade', loaded && 'loaded')}
-      onLoad={() => setLoaded(true)}
+      onLoad={() => {
+        shownUrls.add(src)
+        setLoaded(true)
+      }}
     />
   )
 }

@@ -1027,3 +1027,8 @@ textarea.input {
       0 8px 30px rgba(0, 0, 0, 0.5);
   }
 }
+
+/* Returning to a page (back / swipe back) shows it as it was: no entrance animation. */
+.nav-back .page {
+  animation: none;
+}

@@ -6,6 +6,7 @@ import {
   RouterProvider,
   ScrollRestoration,
   useLocation,
+  useNavigationType,
 } from 'react-router-dom'
 import { Icon, type IconName } from './components/Icon'
 import { ToastProvider } from './components/Toast'
@@ -60,8 +61,10 @@ function TabBar() {
 function Shell() {
   const { pathname } = useLocation()
   const tabs = !NO_TABS.some((p) => pathname.startsWith(p))
+  // Going back shouldn't replay the page entrance animation.
+  const back = useNavigationType() === 'POP'
   return (
-    <div className={cx('app', !tabs && 'no-tabs')}>
+    <div className={cx('app', !tabs && 'no-tabs', back && 'nav-back')}>
       <Outlet />
       {tabs && <TabBar />}
       <ScrollRestoration />

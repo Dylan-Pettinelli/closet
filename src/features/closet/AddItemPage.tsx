@@ -149,9 +149,7 @@ export function AddItemPage() {
 
         {current && (
           <div ref={formTop}>
-            <div className="hero">
-              {preview && <img src={preview} alt="" />}
-            </div>
+            <div className="hero">{preview && <img src={preview} alt="" />}</div>
             <ItemForm
               draft={draft}
               onChange={(p) => setDraft((d) => ({ ...d, ...p }))}

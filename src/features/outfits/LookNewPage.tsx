@@ -73,9 +73,7 @@ export function LookNewPage() {
         {busy && <Spinner label="Preparing photo…" />}
         {photo && (
           <>
-            <div className="hero">
-              {preview && <img src={preview} alt="" />}
-            </div>
+            <div className="hero">{preview && <img src={preview} alt="" />}</div>
             <div className="field">
               <Segmented
                 value={kind}
